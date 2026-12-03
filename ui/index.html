@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' moonlight-image:; base-uri 'none'; form-action 'none'">
+  <title>Moonlight Notes</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H6V3h1zm6 0v5h5M9 12h6m-6 4h6"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="m14 3 7 7-3 1-3 4v3l-2 2-8-8 2-2h3l4-3 1-3M5 19l4-4"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 4-4 3 3 4-5 5 6"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M5 17h14c-2-2-2.5-3-2.5-7a4.5 4.5 0 0 0-9 0c0 4-.5 5-2.5 7m5 3a2 2 0 0 0 4 0M12 4V3"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16m-14 0 1 13h10l1-13M9 7V4h6v3m-5 4v5m4-5v5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 4h16v5H4zM6 9v11h12V9M10 13h4"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 19V5h6l2 3h10v11z"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m13 5-7 7 7 7M6 12h13"/></symbol>
+  </svg>
+
+  <header class="titlebar">
+    <span class="window-title">Moonlight Notes</span>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar" aria-label="Список заметок">
+      <div class="brand">
+        <img src="moon.png" alt="">
+        <div><div class="brand-name" lang="en">Moonlight</div><div class="brand-sub">Заметки</div></div>
+      </div>
+      <button id="new-note" class="button primary"><svg><use href="#i-plus"/></svg> Новая заметка <kbd>Ctrl N</kbd></button>
+      <label class="search">
+        <svg><use href="#i-search"/></svg>
+        <input id="search" type="search" placeholder="Поиск по заметкам" aria-label="Поиск по заметкам">
+      </label>
+      <nav class="filters" aria-label="Разделы заметок">
+        <button data-filter="all" aria-pressed="true">Все</button>
+        <button data-filter="reminders" aria-pressed="false">Напоминания</button>
+        <button data-filter="trash" aria-pressed="false">Корзина</button>
+      </nav>
+      <div class="list-heading"><span id="list-label">Все заметки</span><span id="note-count"></span></div>
+      <div id="notes" class="note-list"></div>
+      <div class="sidebar-footer">
+        <button id="backup" class="button subtle"><svg><use href="#i-box"/></svg> Резервные копии</button>
+      </div>
+    </aside>
+
+    <main>
+      <div class="topbar">
+        <div class="location">
+          <button type="button" class="icon-button mobile-back" id="back" aria-label="Назад к списку"><svg><use href="#i-back"/></svg></button>
+          <svg><use href="#i-file"/></svg><span>Заметки</span><span class="slash">/</span><strong id="breadcrumb">Без названия</strong>
+        </div>
+        <button id="test-reminder" class="icon-button" title="Проверить уведомления" aria-label="Проверить уведомления"><svg><use href="#i-bell"/></svg></button>
+      </div>
+
+      <section id="editor" class="sheet" aria-label="Редактор заметки" hidden>
+        <div class="sheet-tools">
+          <span id="note-date" class="note-date"></span>
+          <div class="tool-group">
+            <button id="pin" class="icon-button" title="Закрепить заметку" aria-label="Закрепить заметку" aria-pressed="false"><svg><use href="#i-pin"/></svg></button>
+            <button id="delete" class="icon-button danger" title="Переместить в корзину" aria-label="Переместить в корзину"><svg><use href="#i-trash"/></svg></button>
+          </div>
+        </div>
+        <input id="note-title" class="note-title" aria-label="Название заметки" placeholder="Без названия" maxlength="140">
+        <div id="edit-actions" class="actions">
+          <button id="paste-image" class="button subtle"><svg><use href="#i-image"/></svg> Вставить изображение</button>
+          <button id="choose-images" class="button subtle"><svg><use href="#i-folder"/></svg> Из файла</button>
+          <button id="reminder" class="button subtle"><svg><use href="#i-bell"/></svg><span id="reminder-label">Напомнить</span></button>
+        </div>
+        <div id="trash-actions" class="actions" hidden>
+          <button id="restore-note" class="button primary">Восстановить</button>
+          <button id="purge-note" class="button subtle danger">Удалить навсегда</button>
+        </div>
+        <div id="due" class="due" hidden>
+          <svg><use href="#i-clock"/></svg><span></span>
+          <button id="snooze" class="button subtle">Через 10 мин</button>
+        </div>
+        <div class="writing-area">
+          <textarea id="note-body" aria-label="Текст заметки" placeholder="Начните писать…" maxlength="200000" spellcheck="false"></textarea>
+          <div class="images" id="images" aria-label="Изображения в заметке" hidden></div>
+        </div>
+        <footer class="sheet-footer">
+          <span id="save-status" role="status"><svg><use href="#i-check"/></svg><span>Сохранено</span></span>
+          <span id="word-count">0 слов</span>
+        </footer>
+      </section>
+
+      <section id="empty" class="empty" hidden>
+        <img src="moon.png" alt="">
+        <h1 id="empty-heading">Пока нет заметок</h1>
+        <button id="empty-new" class="button primary"><svg><use href="#i-plus"/></svg> Новая заметка</button>
+      </section>
+      <div id="toast" class="toast" role="status" hidden></div>
+    </main>
+  </div>
+
+  <dialog id="reminder-dialog">
+    <form id="reminder-form">
+      <div class="dialog-heading">
+        <h2>Напоминание</h2>
+        <button type="button" class="icon-button" data-close title="Закрыть" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <label for="reminder-time">Дата и время</label>
+      <input id="reminder-time" type="datetime-local" required>
+      <p class="dialog-help">Уведомление придёт, пока Moonlight открыт или работает в трее.</p>
+      <p class="dialog-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" id="clear-reminder" class="button subtle danger">Снять</button>
+        <button type="submit" class="button primary">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog">
+    <form method="dialog" class="delete-form">
+      <h2>Удалить заметку навсегда?</h2>
+      <p id="delete-name" class="dialog-help"></p>
+      <div class="dialog-actions">
+        <button value="cancel" class="button subtle" autofocus>Отмена</button>
+        <button value="delete" class="button destructive">Удалить</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="backup-dialog">
+    <div class="dialog-heading">
+      <h2>Резервные копии</h2>
+      <button type="button" class="icon-button" data-close title="Закрыть" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <p class="dialog-help">Копия включает заметки, напоминания, корзину и вложения. При загрузке существующие заметки сохраняются.</p>
+    <p class="dialog-error" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button id="import-backup" class="button subtle">Загрузить копию</button>
+      <button id="export-backup" class="button primary">Сохранить копию</button>
+    </div>
+  </dialog>
+
+  <dialog id="image-dialog">
+    <button type="button" class="icon-button" data-close title="Закрыть" aria-label="Закрыть"><svg><use href="#i-close"/></svg></button>
+    <img alt="Вложение к заметке">
+  </dialog>
+</body>
+</html>
